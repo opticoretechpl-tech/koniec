@@ -1,0 +1,1975 @@
+cat > /mnt/user-data/outputs/ultimate_finale_game.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>🎁 Finałowa Niespodzianka!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Orbitron:wght@700;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #FFD700;
+    --gold2: #FFA500;
+    --pink: #FF6EC7;
+    --purple: #9B59B6;
+    --teal: #00E5CC;
+    --green: #00FF88;
+    --red: #FF4466;
+    --blue: #4488FF;
+    --bg-dark: #0D0820;
+    --bg-mid: #1A1040;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg-dark);
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    perspective: 1200px;
+  }
+
+  #stars-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+  }
+
+  #robot-wrap {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 12px;
+    opacity: 0; transform: translateY(60px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  #robot-wrap.visible { opacity: 1; transform: translateY(0); }
+
+  #robot-svg {
+    width: 120px; height: 120px;
+    filter: drop-shadow(0 0 16px #00E5CC88);
+    animation: robotFloat 3s ease-in-out infinite;
+  }
+  @keyframes robotFloat {
+    0%,100%{transform:translateY(0) rotate(-2deg);}
+    50%{transform:translateY(-12px) rotate(2deg);}
+  }
+
+  #speech-bubble {
+    background: linear-gradient(135deg, #1e1060, #2a1880);
+    border: 2px solid var(--teal);
+    border-radius: 20px;
+    padding: 14px 20px;
+    max-width: 380px;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: center;
+    box-shadow: 0 0 30px #00E5CC44, 0 0 60px #00E5CC22;
+    position: relative;
+  }
+  #speech-bubble::before {
+    content:'';
+    position: absolute;
+    top: -12px; left: 50%;
+    transform: translateX(-50%);
+    border: 8px solid transparent;
+    border-bottom-color: var(--teal);
+  }
+  #speech-text { min-height: 1.6em; }
+  .cursor-blink {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--teal);
+    margin-left: 2px;
+    animation: blink 0.7s step-end infinite;
+    vertical-align: middle;
+  }
+  @keyframes blink { 50%{opacity:0;} }
+
+  #wheel-section {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 16px;
+    opacity: 0; transform: scale(0.85);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+  }
+  #wheel-section.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+  #wheel-container {
+    position: relative;
+    width: 280px; height: 280px;
+  }
+  #wheel-canvas {
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    box-shadow: 0 0 40px #FFD70066, 0 0 80px #FFD70022;
+    display: block;
+  }
+  #wheel-pointer {
+    position: absolute;
+    top: -18px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 36px solid var(--red);
+    filter: drop-shadow(0 0 8px #FF4466);
+    z-index: 5;
+  }
+  #wheel-rim {
+    position: absolute; inset: -6px;
+    border-radius: 50%;
+    border: 6px solid var(--gold);
+    box-shadow: 0 0 20px var(--gold), 0 0 40px var(--gold2);
+    pointer-events: none;
+    animation: rimGlow 2s ease-in-out infinite alternate;
+  }
+  @keyframes rimGlow {
+    from{box-shadow:0 0 20px var(--gold),0 0 40px var(--gold2);}
+    to{box-shadow:0 0 30px #fff,0 0 60px var(--gold),0 0 100px var(--gold2);}
+  }
+
+  #spin-btn {
+    background: linear-gradient(135deg, #00CC66, #00FF88);
+    color: #000;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    padding: 14px 44px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 0 20px #00FF8888, 0 4px 20px rgba(0,0,0,0.4);
+    transition: transform 0.15s, box-shadow 0.2s;
+    letter-spacing: 1px;
+    animation: btnPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes btnPulse {
+    0%,100%{box-shadow:0 0 20px #00FF8888,0 4px 20px rgba(0,0,0,0.4);}
+    50%{box-shadow:0 0 40px #00FF88CC,0 4px 30px rgba(0,0,0,0.4);}
+  }
+  #spin-btn:hover:not(:disabled) { transform: scale(1.06); }
+  #spin-btn:active:not(:disabled) { transform: scale(0.97); }
+  #spin-btn:disabled {
+    background: linear-gradient(135deg, #444, #666);
+    box-shadow: none;
+    cursor: default;
+    animation: none;
+  }
+
+  #scratch-section {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  #scratch-section.visible { opacity: 1; pointer-events: auto; }
+
+  #scratch-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px; font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 20px var(--gold);
+    letter-spacing: 2px;
+  }
+
+  #scratch-card-wrap {
+    position: relative;
+    width: 300px; height: 180px;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 0 50px #FFD70066, 0 10px 40px rgba(0,0,0,0.6);
+  }
+  #scratch-reveal {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #1a1040, #0D0820);
+    border: 3px solid var(--gold);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px;
+  }
+  #scratch-reveal .result-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 26px; font-weight: 900;
+    color: var(--red);
+    text-shadow: 0 0 20px var(--red);
+    text-align: center;
+    padding: 0 20px;
+    line-height: 1.3;
+  }
+  #scratch-canvas {
+    position: absolute; inset: 0;
+    border-radius: 18px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  #scratch-hint {
+    color: #aaa; font-size: 13px;
+    font-style: italic;
+  }
+
+  #gift-section {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s;
+  }
+  #gift-section.visible { opacity: 1; pointer-events: auto; }
+
+  #click-hud {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--gold);
+    text-shadow: 0 0 16px var(--gold);
+    letter-spacing: 1px;
+    text-align: center;
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+  #click-hud.penalty-flash {
+    color: #FF4466;
+    text-shadow: 0 0 20px #FF4466, 0 0 40px #FF0000;
+    animation: hudShake 0.4s ease-in-out;
+  }
+  @keyframes hudShake {
+    0%  {transform:translateX(0);}
+    15% {transform:translateX(-8px);}
+    30% {transform:translateX(8px);}
+    45% {transform:translateX(-6px);}
+    60% {transform:translateX(6px);}
+    75% {transform:translateX(-3px);}
+    90% {transform:translateX(3px);}
+    100%{transform:translateX(0);}
+  }
+
+  #cps-display {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px; font-weight: 700;
+    color: #666;
+    letter-spacing: 1px;
+    text-align: center;
+    transition: color 0.2s, text-shadow 0.2s;
+    min-height: 1.4em;
+  }
+  #cps-display.cps-ok   { color: #00FF88; text-shadow: 0 0 8px #00FF88; }
+  #cps-display.cps-warn { color: #FFD700; text-shadow: 0 0 10px #FFD700; }
+  #cps-display.cps-danger { color: #FF4466; text-shadow: 0 0 14px #FF4466; }
+
+  #click-progress-bar {
+    width: 280px; height: 12px;
+    background: #1a1040;
+    border-radius: 6px;
+    border: 1px solid #333;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  #click-progress-bar.penalty-bar {
+    border-color: #FF4466;
+    box-shadow: 0 0 12px #FF446688;
+  }
+  #click-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--teal), var(--gold), var(--pink));
+    border-radius: 6px;
+    transition: width 0.1s linear, background 0.3s;
+    box-shadow: 0 0 10px var(--teal);
+  }
+  #click-progress-fill.penalty-fill {
+    background: linear-gradient(90deg, #FF0000, #FF4466, #CC0022);
+    box-shadow: 0 0 10px #FF4466;
+    transition: width 0.4s ease-out, background 0.3s;
+  }
+
+  #gift-box-wrap {
+    position: relative;
+    width: 200px; height: 220px;
+    cursor: pointer;
+    touch-action: none;
+  }
+  #gift-box-svg {
+    width: 100%; height: 100%;
+    filter: drop-shadow(0 0 30px #FFD70088);
+    animation: giftIdle 2s ease-in-out infinite;
+    transition: filter 0.1s;
+  }
+  @keyframes giftIdle {
+    0%,100%{transform:scale(1) rotate(-1deg);}
+    50%{transform:scale(1.04) rotate(1deg);}
+  }
+
+  #gift-box-wrap.locked {
+    cursor: not-allowed;
+    filter: grayscale(0.6) brightness(0.7);
+  }
+  #gift-box-wrap.locked #gift-box-svg {
+    animation: giftLocked 0.6s ease-in-out infinite alternate;
+  }
+  @keyframes giftLocked {
+    from { filter: drop-shadow(0 0 12px #FF446688); }
+    to   { filter: drop-shadow(0 0 24px #FF4466CC); }
+  }
+
+  #click-prompt {
+    color: #ddd; font-size: 15px;
+    text-align: center; line-height: 1.5;
+    animation: promptPulse 1.5s ease-in-out infinite;
+    transition: color 0.3s;
+  }
+  @keyframes promptPulse {
+    0%,100%{opacity:1;} 50%{opacity:0.5;}
+  }
+  #click-prompt.locked-prompt {
+    color: #FF4466;
+    animation: none;
+  }
+
+  #anticheat-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 18px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(255,0,0,0.04) 3px,
+        rgba(255,0,0,0.04) 4px
+      );
+  }
+  #anticheat-overlay.visible { opacity: 1; pointer-events: none; }
+
+  #anticheat-border {
+    position: fixed; inset: 0; z-index: 199;
+    pointer-events: none;
+    opacity: 0;
+    border: 8px solid #FF4466;
+    box-shadow: inset 0 0 80px #FF000066, 0 0 80px #FF000066;
+    transition: opacity 0.1s;
+  }
+  #anticheat-border.visible {
+    opacity: 1;
+    animation: borderPulse 0.25s ease-in-out infinite alternate;
+  }
+  @keyframes borderPulse {
+    from { border-color: #FF4466; box-shadow: inset 0 0 60px #FF000055, 0 0 60px #FF000055; }
+    to   { border-color: #FF0000; box-shadow: inset 0 0 120px #FF0000AA, 0 0 120px #FF0000AA; }
+  }
+
+  #anticheat-banner {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(20px, 6vw, 40px);
+    font-weight: 900;
+    color: #FF4466;
+    text-align: center;
+    text-shadow: 0 0 20px #FF4466, 0 0 40px #FF0000;
+    letter-spacing: 2px;
+    line-height: 1.3;
+    animation: glitchText 0.15s linear infinite;
+    padding: 0 20px;
+  }
+  @keyframes glitchText {
+    0%   { transform: translate(0, 0)       skewX(0deg); clip-path: inset(0 0 100% 0); }
+    5%   { transform: translate(-3px, 1px)  skewX(-2deg); clip-path: inset(20% 0 60% 0); }
+    10%  { transform: translate(3px, -1px)  skewX(1deg);  clip-path: inset(0 0 0 0); }
+    15%  { transform: translate(-2px, 2px)  skewX(2deg);  clip-path: inset(50% 0 30% 0); }
+    20%  { transform: translate(2px, 0)     skewX(-1deg); clip-path: inset(0 0 0 0); }
+    25%  { transform: translate(0, -2px)    skewX(0deg);  clip-path: inset(0 0 0 0); }
+    100% { transform: translate(0, 0)       skewX(0deg);  clip-path: inset(0 0 0 0); }
+  }
+
+  #anticheat-sub {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(13px, 4vw, 18px);
+    font-weight: 800;
+    color: #FFD700;
+    text-align: center;
+    text-shadow: 0 0 12px #FFD700;
+    padding: 0 24px;
+    line-height: 1.5;
+  }
+
+  #anticheat-penalty-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(14px, 4vw, 22px);
+    font-weight: 900;
+    color: #FF4466;
+    text-align: center;
+    text-shadow: 0 0 16px #FF4466;
+    animation: penaltyBounce 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes penaltyBounce {
+    from { transform: scale(1);    opacity: 1; }
+    to   { transform: scale(1.08); opacity: 0.8; }
+  }
+
+  #anticheat-cooldown-ring {
+    position: relative;
+    width: 80px; height: 80px;
+  }
+  #anticheat-cooldown-ring svg {
+    width: 80px; height: 80px;
+    transform: rotate(-90deg);
+  }
+  #cooldown-track { fill: none; stroke: #330011; stroke-width: 6; }
+  #cooldown-arc {
+    fill: none; stroke: #FF4466; stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 220;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.1s linear;
+    filter: drop-shadow(0 0 6px #FF4466);
+  }
+  #cooldown-number {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 26px; font-weight: 900;
+    color: #FF4466;
+    text-shadow: 0 0 12px #FF4466;
+  }
+
+  #gift-robot-warn {
+    position: fixed;
+    bottom: 60px; left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    z-index: 210;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px;
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.2,-0.5,0.5,1.3), opacity 0.35s ease;
+    pointer-events: none;
+    width: 90%; max-width: 340px;
+  }
+  #gift-robot-warn.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  #gift-robot-mini-svg {
+    width: 60px; height: 60px;
+    filter: drop-shadow(0 0 10px #FF446688);
+    animation: miniRobotAngry 0.4s ease-in-out infinite alternate;
+  }
+  @keyframes miniRobotAngry {
+    from { transform: rotate(-5deg) scale(1); }
+    to   { transform: rotate(5deg)  scale(1.06); }
+  }
+  #gift-robot-warn-bubble {
+    background: linear-gradient(135deg, #330011, #550022);
+    border: 2px solid #FF4466;
+    border-radius: 16px;
+    padding: 10px 16px;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+    box-shadow: 0 0 24px #FF446644;
+    position: relative;
+  }
+  #gift-robot-warn-bubble::before {
+    content:'';
+    position: absolute;
+    top: -10px; left: 50%;
+    transform: translateX(-50%);
+    border: 7px solid transparent;
+    border-bottom-color: #FF4466;
+  }
+
+  .dmg-float {
+    position: fixed;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: #FF4466;
+    text-shadow: 0 0 12px #FF0000;
+    pointer-events: none;
+    z-index: 300;
+    animation: floatUp 1.4s ease-out forwards;
+    white-space: nowrap;
+  }
+  .dmg-float.positive {
+    color: #00FF88;
+    text-shadow: 0 0 12px #00FF88;
+    font-size: 16px;
+  }
+  @keyframes floatUp {
+    0%   { opacity: 1; transform: translateY(0)   scale(1); }
+    20%  { opacity: 1; transform: translateY(-18px) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-70px) scale(0.8); }
+  }
+
+  #finale-section {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 22px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.8s;
+  }
+  #finale-section.visible { opacity: 1; pointer-events: auto; }
+
+  #finale-banner {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(32px, 10vw, 64px);
+    font-weight: 900;
+    text-align: center;
+    background: linear-gradient(90deg, var(--gold), #fff, var(--pink), var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px #FFD70088);
+    animation: bannerAnim 1s ease-out both;
+  }
+  @keyframes bannerAnim {
+    from{transform:scale(0.5) rotate(-10deg);opacity:0;}
+    to{transform:scale(1) rotate(0deg);opacity:1;}
+  }
+
+  #code-card {
+    background: linear-gradient(135deg, #1e1060, #2a1880, #1a1040);
+    border: 2px solid var(--gold);
+    border-radius: 24px;
+    padding: 28px 36px;
+    text-align: center;
+    box-shadow: 0 0 60px #FFD70044, 0 0 120px #FFD70022;
+    animation: cardFloat 3s ease-in-out infinite;
+  }
+  @keyframes cardFloat {
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+  }
+
+  #code-label {
+    color: #aaa; font-size: 13px;
+    text-transform: uppercase; letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+  #code-display {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(20px, 6vw, 32px);
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px var(--gold), 0 0 40px var(--gold2);
+    word-break: break-all;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+  #code-subtext {
+    color: #ccc; font-size: 13px;
+    margin-top: 10px;
+  }
+
+  #redeem-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #000;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 17px;
+    padding: 14px 36px;
+    border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 0 30px #FFD70088, 0 6px 20px rgba(0,0,0,0.4);
+    transition: transform 0.15s, box-shadow 0.2s;
+    animation: redeemPulse 2s ease-in-out infinite;
+  }
+  @keyframes redeemPulse {
+    0%,100%{box-shadow:0 0 30px #FFD70088,0 6px 20px rgba(0,0,0,0.4);}
+    50%{box-shadow:0 0 60px #FFD700CC,0 6px 30px rgba(0,0,0,0.5);}
+  }
+  #redeem-btn:hover { transform: scale(1.06); }
+  #redeem-btn:active { transform: scale(0.97); }
+
+  #particle-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 55;
+  }
+
+  #wow-flash {
+    position: fixed; inset: 0; z-index: 100;
+    background: radial-gradient(circle, #fff 0%, #FFD700 30%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  #wow-flash.flash { opacity: 1; }
+
+  #beams-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 54;
+    opacity: 0;
+    transition: opacity 1s;
+  }
+  #beams-canvas.visible { opacity: 1; }
+
+  #phase-1, #phase-3 {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 18px;
+    width: 100%; max-width: 420px;
+    padding: 16px;
+  }
+
+  @media (max-height: 650px) {
+    #robot-svg { width: 80px; height: 80px; }
+    #wheel-container { width: 220px; height: 220px; }
+    #wheel-canvas { width: 220px; height: 220px; }
+    #click-hud { font-size: 17px; }
+    #gift-box-wrap { width: 150px; height: 165px; }
+    #anticheat-banner { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<canvas id="particle-canvas"></canvas>
+<canvas id="beams-canvas"></canvas>
+<div id="wow-flash"></div>
+
+<div id="anticheat-border"></div>
+<div id="anticheat-overlay">
+  <div id="anticheat-banner">DETEKCJA AUTOCLICKERA! 🚫</div>
+  <div id="anticheat-sub">Wykryto podejrzaną prędkość klikania!</div>
+  <div id="anticheat-cooldown-ring">
+    <svg viewBox="0 0 80 80">
+      <circle id="cooldown-track" cx="40" cy="40" r="35"/>
+      <circle id="cooldown-arc"   cx="40" cy="40" r="35"/>
+    </svg>
+    <div id="cooldown-number">3</div>
+  </div>
+  <div id="anticheat-penalty-text">-175 KLIKNIĘĆ</div>
+</div>
+
+<div id="gift-robot-warn">
+  <svg id="gift-robot-mini-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bodyGrad2" cx="50%" cy="40%">
+        <stop offset="0%" stop-color="#FF8888"/>
+        <stop offset="100%" stop-color="#AA2222"/>
+      </radialGradient>
+      <radialGradient id="headGrad2" cx="50%" cy="40%">
+        <stop offset="0%" stop-color="#FFAAAA"/>
+        <stop offset="100%" stop-color="#882222"/>
+      </radialGradient>
+      <filter id="glow2">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <line x1="60" y1="8" x2="60" y2="20" stroke="#FF4466" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="60" cy="6" r="5" fill="#FF6688" filter="url(#glow2)">
+      <animate attributeName="opacity" values="1;0.2;1" dur="0.4s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="30" y="20" width="60" height="40" rx="14" ry="14" fill="url(#headGrad2)" stroke="#FF4466" stroke-width="2"/>
+    <rect x="38" y="30" width="16" height="12" rx="5" fill="#330000"/>
+    <rect x="66" y="30" width="16" height="12" rx="5" fill="#330000"/>
+    <line x1="40" y1="32" x2="52" y2="40" stroke="#FF4466" stroke-width="3" stroke-linecap="round"/>
+    <line x1="52" y1="32" x2="40" y2="40" stroke="#FF4466" stroke-width="3" stroke-linecap="round"/>
+    <line x1="68" y1="32" x2="80" y2="40" stroke="#FF4466" stroke-width="3" stroke-linecap="round"/>
+    <line x1="80" y1="32" x2="68" y2="40" stroke="#FF4466" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 56 Q60 48 76 56" stroke="#FF4466" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="52" y="60" width="16" height="8" rx="4" fill="#882222"/>
+    <rect x="22" y="68" width="76" height="44" rx="12" ry="12" fill="url(#bodyGrad2)" stroke="#FF4466" stroke-width="2"/>
+    <rect x="34" y="76" width="52" height="28" rx="8" fill="#330000" stroke="#FF4466" stroke-width="1.5"/>
+    <text x="60" y="96" font-size="22" fill="#FF4466" text-anchor="middle" font-weight="900">!</text>
+    <rect x="4" y="70" width="18" height="32" rx="9" fill="url(#bodyGrad2)" stroke="#FF4466" stroke-width="1.5"/>
+    <rect x="98" y="70" width="18" height="32" rx="9" fill="url(#bodyGrad2)" stroke="#FF4466" stroke-width="1.5"/>
+    <rect x="34" y="110" width="20" height="10" rx="5" fill="#882222"/>
+    <rect x="66" y="110" width="20" height="10" rx="5" fill="#882222"/>
+  </svg>
+  <div id="gift-robot-warn-bubble">
+    <span id="gift-robot-warn-text">Ej! Bez oszukiwania! Klikaj własnymi palcami! 🤖❌</span>
+  </div>
+</div>
+
+<div id="stage">
+
+  <div id="phase-1">
+    <div id="robot-wrap">
+      <svg id="robot-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bodyGrad" cx="50%" cy="40%">
+            <stop offset="0%" stop-color="#4DF0FF"/>
+            <stop offset="100%" stop-color="#0077AA"/>
+          </radialGradient>
+          <radialGradient id="headGrad" cx="50%" cy="40%">
+            <stop offset="0%" stop-color="#66FFEE"/>
+            <stop offset="100%" stop-color="#005588"/>
+          </radialGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <line x1="60" y1="8" x2="60" y2="20" stroke="#00E5CC" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="60" cy="6" r="5" fill="#00FFCC" filter="url(#glow)">
+          <animate attributeName="opacity" values="1;0.3;1" dur="1.2s" repeatCount="indefinite"/>
+        </circle>
+        <rect x="30" y="20" width="60" height="40" rx="14" ry="14" fill="url(#headGrad)" stroke="#00E5CC" stroke-width="2"/>
+        <rect x="38" y="30" width="16" height="12" rx="5" fill="#001122"/>
+        <rect x="66" y="30" width="16" height="12" rx="5" fill="#001122"/>
+        <circle cx="46" cy="36" r="4" fill="#00FFCC" filter="url(#glow)">
+          <animate attributeName="r" values="4;3;4" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="74" cy="36" r="4" fill="#00FFCC" filter="url(#glow)">
+          <animate attributeName="r" values="4;3;4" dur="2s" begin="0.2s" repeatCount="indefinite"/>
+        </circle>
+        <path d="M44 52 Q60 62 76 52" stroke="#00E5CC" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="52" y="60" width="16" height="8" rx="4" fill="#0077AA"/>
+        <rect x="22" y="68" width="76" height="44" rx="12" ry="12" fill="url(#bodyGrad)" stroke="#00E5CC" stroke-width="2"/>
+        <rect x="34" y="76" width="52" height="28" rx="8" fill="#003355" stroke="#00AACC" stroke-width="1.5"/>
+        <circle cx="46" cy="88" r="5" fill="#FF6EC7">
+          <animate attributeName="opacity" values="1;0.4;1" dur="0.8s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="60" cy="88" r="5" fill="#FFD700">
+          <animate attributeName="opacity" values="1;0.4;1" dur="0.8s" begin="0.3s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="74" cy="88" r="5" fill="#00FF88">
+          <animate attributeName="opacity" values="1;0.4;1" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+        </circle>
+        <rect x="4" y="70" width="18" height="32" rx="9" fill="url(#bodyGrad)" stroke="#00E5CC" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" values="-8 13 86;8 13 86;-8 13 86" dur="2s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="98" y="70" width="18" height="32" rx="9" fill="url(#bodyGrad)" stroke="#00E5CC" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" values="8 107 86;-8 107 86;8 107 86" dur="2s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="34" y="110" width="20" height="10" rx="5" fill="#005588"/>
+        <rect x="66" y="110" width="20" height="10" rx="5" fill="#005588"/>
+      </svg>
+      <div id="speech-bubble">
+        <div id="speech-text"></div>
+        <span class="cursor-blink" id="type-cursor"></span>
+      </div>
+    </div>
+
+    <div id="wheel-section">
+      <div id="wheel-container">
+        <div id="wheel-rim"></div>
+        <div id="wheel-pointer"></div>
+        <canvas id="wheel-canvas" width="280" height="280"></canvas>
+      </div>
+      <button id="spin-btn">🎡 Zakręć!</button>
+    </div>
+  </div>
+
+  <div id="scratch-section">
+    <div id="scratch-title">✨ ZDRAPKA ✨</div>
+    <div id="scratch-card-wrap">
+      <div id="scratch-reveal">
+        <div class="result-text">NIC NIE WYGRAŁAŚ! 😅</div>
+      </div>
+      <canvas id="scratch-canvas" width="300" height="180"></canvas>
+    </div>
+    <div id="scratch-hint">Zdrap kartę myszką lub palcem!</div>
+  </div>
+
+  <div id="gift-section">
+    <div id="click-hud">Kliknięcia: <span id="click-count">0</span> / 1000</div>
+    <div id="cps-display"></div>
+    <div id="click-progress-bar"><div id="click-progress-fill"></div></div>
+    <div id="gift-box-wrap">
+      <svg id="gift-box-svg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FF6EC7"/>
+            <stop offset="50%" stop-color="#9B59B6"/>
+            <stop offset="100%" stop-color="#FF4466"/>
+          </linearGradient>
+          <linearGradient id="lidGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FF9FDE"/>
+            <stop offset="100%" stop-color="#CC44AA"/>
+          </linearGradient>
+          <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FFD700"/>
+            <stop offset="100%" stop-color="#FFA500"/>
+          </linearGradient>
+          <filter id="boxGlow">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="bigGlow">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <ellipse cx="100" cy="215" rx="70" ry="10" fill="#000" opacity="0.3"/>
+        <rect id="box-body" x="20" y="110" width="160" height="100" rx="6" fill="url(#boxGrad)" stroke="#FFD700" stroke-width="2" filter="url(#boxGlow)"/>
+        <rect x="88" y="110" width="24" height="100" fill="url(#ribbonGrad)" opacity="0.9"/>
+        <rect x="20" y="155" width="160" height="24" fill="url(#ribbonGrad)" opacity="0.9"/>
+        <rect x="92" y="112" width="6" height="96" fill="#fff" opacity="0.25" rx="3"/>
+        <g id="box-lid-group">
+          <rect x="12" y="88" width="176" height="30" rx="6" fill="url(#lidGrad)" stroke="#FFD700" stroke-width="2" filter="url(#boxGlow)"/>
+          <rect x="88" y="88" width="24" height="30" fill="url(#ribbonGrad)" opacity="0.9"/>
+          <rect x="92" y="90" width="6" height="26" fill="#fff" opacity="0.25" rx="3"/>
+        </g>
+        <ellipse cx="72" cy="78" rx="26" ry="16" fill="url(#ribbonGrad)" transform="rotate(-20 72 78)" filter="url(#boxGlow)"/>
+        <ellipse cx="128" cy="78" rx="26" ry="16" fill="url(#ribbonGrad)" transform="rotate(20 128 78)" filter="url(#boxGlow)"/>
+        <circle cx="100" cy="82" r="12" fill="#FFD700" stroke="#FFA500" stroke-width="2" filter="url(#boxGlow)"/>
+        <text x="40" y="148" font-size="18" fill="#FFD700" opacity="0.6">★</text>
+        <text x="148" y="168" font-size="14" fill="#FFD700" opacity="0.5">✦</text>
+        <text x="55" y="185" font-size="12" fill="#FFD700" opacity="0.5">✦</text>
+        <text x="138" y="142" font-size="10" fill="#FFD700" opacity="0.6">★</text>
+        <circle cx="30" cy="100" r="4" fill="#FFD700" opacity="0.8" filter="url(#bigGlow)">
+          <animate attributeName="r" values="4;8;4" dur="1.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.8;0.2;0.8" dur="1.5s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="170" cy="130" r="4" fill="#FF6EC7" opacity="0.8" filter="url(#bigGlow)">
+          <animate attributeName="r" values="4;7;4" dur="1.8s" repeatCount="indefinite" begin="0.4s"/>
+          <animate attributeName="opacity" values="0.8;0.2;0.8" dur="1.8s" repeatCount="indefinite" begin="0.4s"/>
+        </circle>
+        <circle cx="100" cy="205" r="3" fill="#00E5CC" opacity="0.8" filter="url(#bigGlow)">
+          <animate attributeName="r" values="3;6;3" dur="2s" repeatCount="indefinite" begin="0.8s"/>
+          <animate attributeName="opacity" values="0.8;0.2;0.8" dur="2s" repeatCount="indefinite" begin="0.8s"/>
+        </circle>
+      </svg>
+    </div>
+    <div id="click-prompt">Klikaj w pudełko jak szalona! 🎁<br><small style="color:#888">1000 kliknięć = niespodzianka!</small></div>
+  </div>
+
+  <div id="finale-section">
+    <div id="finale-banner">BRAWO! 🎁</div>
+    <div id="code-card">
+      <div id="code-label">🎮 Twój kod Robux</div>
+      <div id="code-display">RAENFCTGFCXLCETATZ</div>
+      <div id="code-subtext">Skopiuj kod i wpisz na Roblox.com</div>
+    </div>
+    <a id="redeem-btn" href="https://www.roblox.com/redeem" target="_blank" rel="noopener">
+      🎮 Odbierz na Roblox.com
+    </a>
+  </div>
+
+</div>
+
+<script>
+const STATE = {
+  PHASE1_TYPEWRITE: 'p1_type',
+  PHASE1_WHEEL:     'p1_wheel',
+  PHASE1_SPIN:      'p1_spin',
+  PHASE1_DONE:      'p1_done',
+  SCRATCH_INTRO:    'scratch_intro',
+  SCRATCH_ACTIVE:   'scratch_active',
+  SCRATCH_DONE:     'scratch_done',
+  PHASE3_TYPEWRITE: 'p3_type',
+  PHASE3_WHEEL:     'p3_wheel',
+  PHASE3_SPIN:      'p3_spin',
+  PHASE3_DONE:      'p3_done',
+  GIFT_ACTIVE:      'gift_active',
+  FINALE:           'finale'
+};
+let currentState = STATE.PHASE1_TYPEWRITE;
+
+const starsCanvas    = document.getElementById('stars-canvas');
+const particleCanvas = document.getElementById('particle-canvas');
+const beamsCanvas    = document.getElementById('beams-canvas');
+const wowFlash       = document.getElementById('wow-flash');
+
+const robotWrap      = document.getElementById('robot-wrap');
+const speechText     = document.getElementById('speech-text');
+const typeCursor     = document.getElementById('type-cursor');
+
+const wheelSection   = document.getElementById('wheel-section');
+const wheelCanvas    = document.getElementById('wheel-canvas');
+const spinBtn        = document.getElementById('spin-btn');
+
+const scratchSection = document.getElementById('scratch-section');
+const scratchCanvas  = document.getElementById('scratch-canvas');
+
+const giftSection      = document.getElementById('gift-section');
+const giftBoxWrap      = document.getElementById('gift-box-wrap');
+const giftBoxSvg       = document.getElementById('gift-box-svg');
+const clickCountEl     = document.getElementById('click-count');
+const clickFill        = document.getElementById('click-progress-fill');
+const cpsDisplay       = document.getElementById('cps-display');
+const clickPromptEl    = document.getElementById('click-prompt');
+const clickProgressBar = document.getElementById('click-progress-bar');
+
+const anticheatBorder   = document.getElementById('anticheat-border');
+const anticheatOverlay  = document.getElementById('anticheat-overlay');
+const anticheatBanner   = document.getElementById('anticheat-banner');
+const cooldownArc       = document.getElementById('cooldown-arc');
+const cooldownNumber    = document.getElementById('cooldown-number');
+const anticheatPenalty  = document.getElementById('anticheat-penalty-text');
+const giftRobotWarn     = document.getElementById('gift-robot-warn');
+
+const finaleSection  = document.getElementById('finale-section');
+const phase1Div      = document.getElementById('phase-1');
+
+(function initStars() {
+  const ctx = starsCanvas.getContext('2d');
+  let W, H, stars = [];
+  function resize() {
+    W = starsCanvas.width  = window.innerWidth;
+    H = starsCanvas.height = window.innerHeight;
+    stars = [];
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.8 + 0.2,
+        a: Math.random(),
+        da: (Math.random() * 0.005 + 0.002) * (Math.random() < 0.5 ? 1 : -1),
+        speed: Math.random() * 0.15 + 0.02
+      });
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    stars.forEach(s => {
+      s.y += s.speed;
+      s.a += s.da;
+      if (s.y > H) s.y = 0;
+      if (s.a > 1) s.da = -Math.abs(s.da);
+      if (s.a < 0) s.da = Math.abs(s.da);
+      ctx.save();
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+const pCtx = particleCanvas.getContext('2d');
+let particles = [];
+(function resizeParticle() {
+  particleCanvas.width  = window.innerWidth;
+  particleCanvas.height = window.innerHeight;
+  beamsCanvas.width  = window.innerWidth;
+  beamsCanvas.height = window.innerHeight;
+  window.addEventListener('resize', () => {
+    particleCanvas.width  = window.innerWidth;
+    particleCanvas.height = window.innerHeight;
+    beamsCanvas.width  = window.innerWidth;
+    beamsCanvas.height = window.innerHeight;
+  });
+})();
+
+function spawnParticles(x, y, count, opts = {}) {
+  const colors = opts.colors || ['#FFD700','#FF6EC7','#00E5CC','#00FF88','#FF4466','#4488FF','#fff'];
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = (Math.random() * (opts.maxSpeed || 8)) + (opts.minSpeed || 1);
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - (opts.upward ? 4 : 0),
+      r: Math.random() * (opts.maxR || 7) + (opts.minR || 2),
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      decay: Math.random() * 0.02 + 0.01,
+      gravity: opts.gravity !== undefined ? opts.gravity : 0.18,
+      shape: opts.shape || (Math.random() < 0.5 ? 'circle' : 'star'),
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.2
+    });
+  }
+}
+
+function spawnGiftClickParticles() {
+  const rect = giftBoxWrap.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top  + rect.height / 2;
+  spawnParticles(cx, cy, 12, {
+    maxSpeed: 9, minSpeed: 2,
+    maxR: 8, minR: 2,
+    upward: true,
+    shape: 'star',
+    colors: ['#FFD700','#FF6EC7','#00E5CC','#fff','#FFA500']
+  });
+}
+
+function spawnPenaltyParticles() {
+  const rect = giftBoxWrap.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top  + rect.height / 2;
+  spawnParticles(cx, cy, 30, {
+    maxSpeed: 12, minSpeed: 3,
+    maxR: 10, minR: 3,
+    upward: false,
+    shape: 'star',
+    gravity: 0.35,
+    colors: ['#FF4466','#FF0000','#CC0022','#FF6688','#880000']
+  });
+}
+
+function triggerConfetti() {
+  const W = window.innerWidth, H = window.innerHeight;
+  for (let i = 0; i < 220; i++) {
+    setTimeout(() => {
+      spawnParticles(
+        Math.random() * W,
+        -10,
+        1,
+        { maxSpeed: 6, minSpeed: 1, maxR: 9, minR: 3,
+          gravity: 0.25, upward: false,
+          shape: Math.random() < 0.5 ? 'rect' : 'star',
+          colors: ['#FFD700','#FF6EC7','#00E5CC','#00FF88','#FF4466','#fff','#FFA500','#9B59B6']
+        }
+      );
+    }, Math.random() * 2000);
+  }
+}
+
+function drawStar(ctx, x, y, r, rot) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const a1 = (i * 4 * Math.PI / 5) - Math.PI / 2;
+    const a2 = (i * 4 * Math.PI / 5 + 2 * Math.PI / 5) - Math.PI / 2;
+    if (i === 0) ctx.moveTo(r * Math.cos(a1), r * Math.sin(a1));
+    else ctx.lineTo(r * Math.cos(a1), r * Math.sin(a1));
+    ctx.lineTo(r * 0.4 * Math.cos(a2), r * 0.4 * Math.sin(a2));
+  }
+  ctx.closePath();
+  ctx.restore();
+}
+
+(function particleLoop() {
+  const W = particleCanvas.width, H = particleCanvas.height;
+  pCtx.clearRect(0, 0, W, H);
+  particles = particles.filter(p => p.alpha > 0.01);
+  particles.forEach(p => {
+    p.x  += p.vx;
+    p.y  += p.vy;
+    p.vy += p.gravity;
+    p.vx *= 0.99;
+    p.alpha -= p.decay;
+    p.rot += p.rotSpeed;
+    pCtx.save();
+    pCtx.globalAlpha = Math.max(0, p.alpha);
+    pCtx.fillStyle = p.color;
+    pCtx.shadowColor = p.color;
+    pCtx.shadowBlur = 6;
+    if (p.shape === 'circle') {
+      pCtx.beginPath();
+      pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      pCtx.fill();
+    } else if (p.shape === 'star') {
+      drawStar(pCtx, p.x, p.y, p.r, p.rot);
+      pCtx.fill();
+    } else if (p.shape === 'rect') {
+      pCtx.save();
+      pCtx.translate(p.x, p.y);
+      pCtx.rotate(p.rot);
+      pCtx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
+      pCtx.restore();
+    }
+    pCtx.restore();
+  });
+  requestAnimationFrame(particleLoop);
+})();
+
+let beamsActive = false;
+let beamAngle = 0;
+const bCtx = beamsCanvas.getContext('2d');
+(function beamLoop() {
+  if (beamsActive) {
+    const W = beamsCanvas.width, H = beamsCanvas.height;
+    bCtx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2;
+    const numBeams = 12;
+    for (let i = 0; i < numBeams; i++) {
+      const a = beamAngle + (i * Math.PI * 2 / numBeams);
+      const grad = bCtx.createLinearGradient(cx, cy,
+        cx + Math.cos(a) * W, cy + Math.sin(a) * H);
+      const hue = (i * 360 / numBeams + beamAngle * 60) % 360;
+      grad.addColorStop(0, `hsla(${hue},100%,70%,0.35)`);
+      grad.addColorStop(1, `hsla(${hue},100%,70%,0)`);
+      bCtx.save();
+      bCtx.beginPath();
+      bCtx.moveTo(cx, cy);
+      const spread = 0.15;
+      bCtx.arc(cx, cy, W * 1.5, a - spread, a + spread);
+      bCtx.closePath();
+      bCtx.fillStyle = grad;
+      bCtx.fill();
+      bCtx.restore();
+    }
+    beamAngle += 0.006;
+  }
+  requestAnimationFrame(beamLoop);
+})();
+
+function typewrite(text, el, cursorEl, speed = 38) {
+  return new Promise(resolve => {
+    el.textContent = '';
+    if (cursorEl) cursorEl.style.display = 'inline-block';
+    let i = 0;
+    function tick() {
+      if (i < text.length) {
+        el.textContent += text[i++];
+        setTimeout(tick, speed + Math.random() * 20);
+      } else {
+        if (cursorEl) setTimeout(() => cursorEl.style.display = 'none', 1200);
+        resolve();
+      }
+    }
+    tick();
+  });
+}
+
+const wCtx = wheelCanvas.getContext('2d');
+const WHEEL_SEGMENTS = 8;
+const WHEEL_COLORS = [
+  '#FF4466','#FF9900','#FFD700','#00CC66',
+  '#00AAFF','#9B59B6','#FF6EC7','#00E5CC'
+];
+
+let wheelAngle = 0;
+let wheelSpinning = false;
+let wheelAnimFrame = null;
+
+function drawWheel(angle) {
+  const cx = 140, cy = 140, r = 128;
+  wCtx.clearRect(0, 0, 280, 280);
+  const sliceAngle = (Math.PI * 2) / WHEEL_SEGMENTS;
+
+  for (let i = 0; i < WHEEL_SEGMENTS; i++) {
+    const start = angle + i * sliceAngle;
+    const end   = start + sliceAngle;
+
+    wCtx.save();
+    wCtx.beginPath();
+    wCtx.moveTo(cx, cy);
+    wCtx.arc(cx, cy, r, start, end);
+    wCtx.closePath();
+    wCtx.fillStyle = WHEEL_COLORS[i];
+    wCtx.fill();
+    wCtx.strokeStyle = '#fff';
+    wCtx.lineWidth = 2;
+    wCtx.stroke();
+    wCtx.restore();
+
+    wCtx.save();
+    wCtx.beginPath();
+    wCtx.moveTo(cx, cy);
+    wCtx.arc(cx, cy, r - 4, start, end);
+    wCtx.closePath();
+    wCtx.strokeStyle = 'rgba(255,255,255,0.2)';
+    wCtx.lineWidth = 4;
+    wCtx.stroke();
+    wCtx.restore();
+
+    const midAngle = start + sliceAngle / 2;
+    const tx = cx + Math.cos(midAngle) * (r * 0.6);
+    const ty = cy + Math.sin(midAngle) * (r * 0.6);
+    wCtx.save();
+    wCtx.translate(tx, ty);
+    wCtx.rotate(midAngle + Math.PI / 2);
+    wCtx.fillStyle = '#fff';
+    wCtx.font = 'bold 22px Nunito';
+    wCtx.textAlign = 'center';
+    wCtx.textBaseline = 'middle';
+    wCtx.shadowColor = 'rgba(0,0,0,0.5)';
+    wCtx.shadowBlur = 4;
+    wCtx.fillText('?', 0, 0);
+    wCtx.restore();
+  }
+
+  const grad = wCtx.createRadialGradient(cx, cy, 0, cx, cy, 28);
+  grad.addColorStop(0, '#fff');
+  grad.addColorStop(1, '#ccc');
+  wCtx.save();
+  wCtx.beginPath();
+  wCtx.arc(cx, cy, 28, 0, Math.PI * 2);
+  wCtx.fillStyle = grad;
+  wCtx.shadowColor = '#000';
+  wCtx.shadowBlur = 10;
+  wCtx.fill();
+  wCtx.strokeStyle = '#999';
+  wCtx.lineWidth = 2;
+  wCtx.stroke();
+  wCtx.restore();
+
+  wCtx.save();
+  wCtx.fillStyle = '#FFD700';
+  wCtx.font = '22px serif';
+  wCtx.textAlign = 'center';
+  wCtx.textBaseline = 'middle';
+  wCtx.fillText('★', cx, cy);
+  wCtx.restore();
+}
+
+drawWheel(0);
+
+function computeRiggedSpin(targetSegment, minRevolutions = 5) {
+  const sliceAngle = (Math.PI * 2) / WHEEL_SEGMENTS;
+  const pointerAngle = -Math.PI / 2;
+  const targetCenter = targetSegment * sliceAngle + sliceAngle / 2;
+  let delta = pointerAngle - wheelAngle - targetCenter;
+  delta = ((delta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const totalRevs = minRevolutions + Math.floor(Math.random() * 3);
+  delta += totalRevs * Math.PI * 2;
+  delta += (Math.random() - 0.5) * sliceAngle * 0.7;
+  return delta;
+}
+
+const SEGMENT_ZDRAPKA  = 0;
+const SEGMENT_GIFTBOX  = 4;
+
+function triggerWowFlash(callback) {
+  wowFlash.classList.add('flash');
+  setTimeout(() => {
+    wowFlash.classList.remove('flash');
+    if (callback) callback();
+  }, 350);
+}
+
+let scratchCtx;
+let isScratching = false;
+let scratchDone = false;
+
+function initScratchCard() {
+  scratchCtx = scratchCanvas.getContext('2d');
+  scratchCtx.clearRect(0, 0, 300, 180);
+
+  const grad = scratchCtx.createLinearGradient(0, 0, 300, 180);
+  grad.addColorStop(0.0,  '#e8e8e8');
+  grad.addColorStop(0.15, '#c0c0c0');
+  grad.addColorStop(0.3,  '#f0f0f0');
+  grad.addColorStop(0.45, '#b0b0b0');
+  grad.addColorStop(0.55, '#d8d8d8');
+  grad.addColorStop(0.7,  '#c8c8c8');
+  grad.addColorStop(0.85, '#e0e0e0');
+  grad.addColorStop(1.0,  '#c0c0c0');
+  scratchCtx.fillStyle = grad;
+  scratchCtx.fillRect(0, 0, 300, 180);
+
+  for (let i = 0; i < 40; i++) {
+    const x = Math.random() * 300;
+    const w = Math.random() * 3 + 0.5;
+    scratchCtx.save();
+    scratchCtx.globalAlpha = 0.08 + Math.random() * 0.12;
+    scratchCtx.fillStyle = '#fff';
+    scratchCtx.fillRect(x, 0, w, 180);
+    scratchCtx.restore();
+  }
+
+  for (let i = 0; i < 800; i++) {
+    const x = Math.random() * 300, y = Math.random() * 180;
+    const r = Math.random() * 2;
+    scratchCtx.save();
+    scratchCtx.globalAlpha = 0.04 + Math.random() * 0.08;
+    scratchCtx.fillStyle = Math.random() < 0.5 ? '#fff' : '#999';
+    scratchCtx.beginPath();
+    scratchCtx.arc(x, y, r, 0, Math.PI * 2);
+    scratchCtx.fill();
+    scratchCtx.restore();
+  }
+
+  scratchCtx.save();
+  scratchCtx.globalAlpha = 0.9;
+  scratchCtx.fillStyle = '#888';
+  scratchCtx.font = 'bold 16px Nunito';
+  scratchCtx.textAlign = 'center';
+  scratchCtx.textBaseline = 'middle';
+  scratchCtx.fillText('✨ ZDRAP TUTAJ ✨', 150, 90);
+  scratchCtx.restore();
+
+  scratchDone = false;
+}
+
+function scratchAt(x, y) {
+  if (scratchDone) return;
+  scratchCtx.save();
+  scratchCtx.globalCompositeOperation = 'destination-out';
+  scratchCtx.beginPath();
+  scratchCtx.arc(x, y, 22, 0, Math.PI * 2);
+  scratchCtx.fill();
+  scratchCtx.restore();
+
+  const data = scratchCtx.getImageData(0, 0, 300, 180).data;
+  let cleared = 0;
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] < 128) cleared++;
+  }
+  const pct = cleared / (300 * 180);
+
+  if (pct > 0.55 && !scratchDone) {
+    scratchDone = true;
+    scratchCtx.clearRect(0, 0, 300, 180);
+    setTimeout(() => {
+      if (currentState === STATE.SCRATCH_ACTIVE) {
+        currentState = STATE.SCRATCH_DONE;
+        setTimeout(afterScratch, 2800);
+      }
+    }, 300);
+  }
+}
+
+function getScratchPos(e, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  if (e.touches) {
+    return {
+      x: (e.touches[0].clientX - rect.left) * (canvas.width / rect.width),
+      y: (e.touches[0].clientY - rect.top)  * (canvas.height / rect.height)
+    };
+  }
+  return {
+    x: (e.clientX - rect.left) * (canvas.width / rect.width),
+    y: (e.clientY - rect.top)  * (canvas.height / rect.height)
+  };
+}
+
+scratchCanvas.addEventListener('mousedown', e => {
+  if (currentState !== STATE.SCRATCH_ACTIVE) return;
+  isScratching = true;
+  const pos = getScratchPos(e, scratchCanvas);
+  scratchAt(pos.x, pos.y);
+});
+scratchCanvas.addEventListener('mousemove', e => {
+  if (!isScratching || currentState !== STATE.SCRATCH_ACTIVE) return;
+  const pos = getScratchPos(e, scratchCanvas);
+  scratchAt(pos.x, pos.y);
+});
+scratchCanvas.addEventListener('mouseup',   () => isScratching = false);
+scratchCanvas.addEventListener('mouseleave',() => isScratching = false);
+scratchCanvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (currentState !== STATE.SCRATCH_ACTIVE) return;
+  isScratching = true;
+  const pos = getScratchPos(e, scratchCanvas);
+  scratchAt(pos.x, pos.y);
+}, { passive: false });
+scratchCanvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (!isScratching || currentState !== STATE.SCRATCH_ACTIVE) return;
+  const pos = getScratchPos(e, scratchCanvas);
+  scratchAt(pos.x, pos.y);
+}, { passive: false });
+scratchCanvas.addEventListener('touchend', () => isScratching = false);
+
+const CPS_LIMIT        = 15;
+const PENALTY_CLICKS   = 175;
+const COOLDOWN_MS      = 2500;
+const CPS_WINDOW_MS    = 1000;
+const CIRCUMFERENCE    = 2 * Math.PI * 35;
+
+let clickTimestamps = [];
+
+let giftLocked         = false;
+let anticheatActive    = false;
+let cooldownTimer      = null;
+let cooldownInterval   = null;
+let cooldownRemaining  = 0;
+let warnPopupTimeout   = null;
+let cpsUpdateInterval  = null;
+
+function computeCurrentCPS() {
+  const now = performance.now();
+  const cutoff = now - CPS_WINDOW_MS;
+  while (clickTimestamps.length > 0 && clickTimestamps[0] < cutoff) {
+    clickTimestamps.shift();
+  }
+  return clickTimestamps.length;
+}
+
+function updateCPSDisplay() {
+  if (currentState !== STATE.GIFT_ACTIVE) return;
+  const cps = computeCurrentCPS();
+  if (cps === 0) {
+    cpsDisplay.textContent = '';
+    cpsDisplay.className = '';
+    return;
+  }
+  cpsDisplay.textContent = `CPS: ${cps}`;
+  if (cps >= CPS_LIMIT) {
+    cpsDisplay.className = 'cps-danger';
+  } else if (cps >= 12) {
+    cpsDisplay.className = 'cps-warn';
+  } else if (cps >= 1) {
+    cpsDisplay.className = 'cps-ok';
+  }
+}
+
+function spawnFloatingNumber(text, x, y, isPositive = false) {
+  const el = document.createElement('div');
+  el.className = 'dmg-float' + (isPositive ? ' positive' : '');
+  el.textContent = text;
+  el.style.left = (x + (Math.random() - 0.5) * 40) + 'px';
+  el.style.top  = (y - 30) + 'px';
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+function runCooldownRing(durationMs) {
+  const totalSec = durationMs / 1000;
+  cooldownRemaining = Math.ceil(totalSec);
+  cooldownNumber.textContent = cooldownRemaining;
+  cooldownArc.style.strokeDashoffset = '0';
+
+  const startTime = performance.now();
+  clearInterval(cooldownInterval);
+  cooldownInterval = setInterval(() => {
+    const elapsed = performance.now() - startTime;
+    const progress = Math.min(elapsed / durationMs, 1);
+    cooldownArc.style.strokeDashoffset = (CIRCUMFERENCE * progress).toFixed(2);
+    const secLeft = Math.ceil((durationMs - elapsed) / 1000);
+    if (secLeft !== cooldownRemaining) {
+      cooldownRemaining = secLeft;
+      cooldownNumber.textContent = Math.max(0, secLeft);
+    }
+    if (progress >= 1) {
+      clearInterval(cooldownInterval);
+      cooldownInterval = null;
+    }
+  }, 50);
+}
+
+function hideRobotWarnPopup() {
+  giftRobotWarn.classList.remove('visible');
+}
+
+function showRobotWarnPopup() {
+  clearTimeout(warnPopupTimeout);
+  giftRobotWarn.classList.add('visible');
+  warnPopupTimeout = setTimeout(hideRobotWarnPopup, COOLDOWN_MS - 200);
+}
+
+function triggerAntiCheat() {
+  if (anticheatActive) return;
+  anticheatActive = true;
+  giftLocked = true;
+
+  const penaltyAmount = Math.min(clickCount, PENALTY_CLICKS);
+  clickCount = Math.max(0, clickCount - penaltyAmount);
+
+  clickCountEl.textContent = clickCount;
+  const newWidth = (clickCount / 1000 * 100).toFixed(2) + '%';
+
+  clickFill.classList.add('penalty-fill');
+  clickProgressBar.classList.add('penalty-bar');
+  requestAnimationFrame(() => {
+    clickFill.style.width = newWidth;
+  });
+
+  const clickHud = document.getElementById('click-hud');
+  clickHud.classList.add('penalty-flash');
+  setTimeout(() => clickHud.classList.remove('penalty-flash'), 500);
+
+  spawnPenaltyParticles();
+
+  const rect = giftBoxWrap.getBoundingClientRect();
+  const bx = rect.left + rect.width  / 2;
+  const by = rect.top  + rect.height / 2;
+  spawnFloatingNumber(`-${penaltyAmount} 🚫`, bx, by, false);
+
+  anticheatBorder.classList.add('visible');
+  anticheatOverlay.classList.add('visible');
+
+  showRobotWarnPopup();
+
+  giftBoxWrap.classList.add('locked');
+  clickPromptEl.classList.add('locked-prompt');
+  clickPromptEl.innerHTML = '⛔ Spokojnie! Odczekaj chwilę...';
+
+  anticheatPenalty.textContent = `-${penaltyAmount} KLIKNIĘĆ`;
+  runCooldownRing(COOLDOWN_MS);
+
+  clickTimestamps = [];
+
+  clearTimeout(cooldownTimer);
+  cooldownTimer = setTimeout(() => {
+    endAntiCheatPenalty();
+  }, COOLDOWN_MS);
+}
+
+function endAntiCheatPenalty() {
+  anticheatActive = false;
+  giftLocked = false;
+
+  anticheatBorder.classList.remove('visible');
+  anticheatOverlay.classList.remove('visible');
+  giftBoxWrap.classList.remove('locked');
+  clickPromptEl.classList.remove('locked-prompt');
+  clickPromptEl.innerHTML = 'Klikaj w pudełko jak szalona! 🎁<br><small style="color:#888">1000 kliknięć = niespodzianka!</small>';
+
+  clickFill.classList.remove('penalty-fill');
+  clickProgressBar.classList.remove('penalty-bar');
+
+  clickFill.style.transition = 'none';
+  clickFill.style.width = (clickCount / 1000 * 100).toFixed(2) + '%';
+  requestAnimationFrame(() => {
+    clickFill.style.transition = 'width 0.1s linear, background 0.3s';
+  });
+
+  hideRobotWarnPopup();
+  clickTimestamps = [];
+}
+
+function startCPSDisplay() {
+  clearInterval(cpsUpdateInterval);
+  cpsUpdateInterval = setInterval(updateCPSDisplay, 120);
+}
+
+function stopCPSDisplay() {
+  clearInterval(cpsUpdateInterval);
+  cpsUpdateInterval = null;
+  cpsDisplay.textContent = '';
+  cpsDisplay.className = '';
+}
+
+let clickCount = 0;
+const CLICK_TARGET = 1000;
+let giftAnimating = false;
+let shakeTimeout = null;
+
+function onGiftClick(e) {
+  e.preventDefault();
+
+  if (currentState !== STATE.GIFT_ACTIVE) return;
+  if (clickCount >= CLICK_TARGET) return;
+  if (giftLocked) return;
+
+  const now = performance.now();
+  clickTimestamps.push(now);
+  const currentCPS = computeCurrentCPS();
+
+  if (currentCPS > CPS_LIMIT) {
+    triggerAntiCheat();
+    return;
+  }
+
+  clickCount++;
+  clickCountEl.textContent = clickCount;
+  clickFill.style.width = (clickCount / CLICK_TARGET * 100).toFixed(2) + '%';
+
+  spawnGiftClickParticles();
+
+  if (!giftAnimating) {
+    giftAnimating = true;
+    giftBoxSvg.style.animation = 'none';
+    const intensity = Math.min(1 + clickCount / 200, 3);
+    const shakeX = (Math.random() - 0.5) * 14 * intensity;
+    const shakeY = (Math.random() - 0.5) * 8  * intensity;
+    const scale  = 1 + (Math.random() * 0.05 + 0.02) * intensity;
+    const glowR  = Math.floor(10 + intensity * 10);
+    giftBoxSvg.style.transform = `translate(${shakeX}px, ${shakeY}px) scale(${scale}) rotate(${shakeX * 0.3}deg)`;
+    giftBoxSvg.style.filter    = `drop-shadow(0 0 ${glowR}px #FFD70088)`;
+    clearTimeout(shakeTimeout);
+    shakeTimeout = setTimeout(() => {
+      giftBoxSvg.style.transform = '';
+      giftBoxSvg.style.filter    = 'drop-shadow(0 0 30px #FFD70088)';
+      giftBoxSvg.style.animation = 'giftIdle 2s ease-in-out infinite';
+      giftAnimating = false;
+    }, 80);
+  }
+
+  if (clickCount % 100 === 0 && clickCount < CLICK_TARGET) {
+    const rect = giftBoxWrap.getBoundingClientRect();
+    const mx = rect.left + rect.width  / 2;
+    const my = rect.top  + rect.height / 2;
+    spawnFloatingNumber(`+${clickCount} ✨`, mx, my - 10, true);
+    spawnParticles(mx, my, 20, {
+      maxSpeed: 12, minSpeed: 3,
+      maxR: 8, minR: 2,
+      upward: true,
+      shape: 'star',
+      colors: ['#FFD700','#00E5CC','#fff','#FF6EC7','#00FF88']
+    });
+  }
+
+  if (clickCount >= CLICK_TARGET) {
+    currentState = STATE.FINALE;
+    stopCPSDisplay();
+    setTimeout(triggerFinale, 300);
+  }
+}
+
+giftBoxWrap.addEventListener('click', onGiftClick);
+giftBoxWrap.addEventListener('touchstart', e => {
+  e.preventDefault();
+  onGiftClick(e);
+}, { passive: false });
+
+function hidePhase1(cb) {
+  phase1Div.style.transition = 'opacity 0.5s, transform 0.5s';
+  phase1Div.style.opacity = '0';
+  phase1Div.style.transform = 'scale(0.85)';
+  setTimeout(() => {
+    phase1Div.style.display = 'none';
+    if (cb) cb();
+  }, 550);
+}
+
+function showSection(el) {
+  el.classList.add('visible');
+}
+function hideSection(el, cb) {
+  el.style.transition = 'opacity 0.5s';
+  el.style.opacity = '0';
+  el.classList.remove('visible');
+  setTimeout(() => {
+    el.style.opacity = '';
+    if (cb) cb();
+  }, 550);
+}
+
+async function startPhase1() {
+  currentState = STATE.PHASE1_TYPEWRITE;
+  robotWrap.classList.add('visible');
+
+  await delay(500);
+  await typewrite(
+    'Brawo! Udało Ci się przejść wszystkie poziomy! Oto Twoja niespodzianka... Możesz zakręcić Kołem Fortuny! 🎡',
+    speechText, typeCursor, 36
+  );
+
+  currentState = STATE.PHASE1_WHEEL;
+  showSection(wheelSection);
+  spinBtn.disabled = false;
+  spinBtn.onclick = handleSpin1;
+}
+
+function handleSpin1() {
+  if (currentState !== STATE.PHASE1_WHEEL) return;
+  currentState = STATE.PHASE1_SPIN;
+  spinBtn.disabled = true;
+  spinBtn.style.animation = 'none';
+
+  spinWheelToPhase1(SEGMENT_ZDRAPKA, () => {
+    currentState = STATE.PHASE1_DONE;
+    triggerWowFlash(() => {
+      hidePhase1(() => {
+        startScratch();
+      });
+    });
+  });
+}
+
+function startScratch() {
+  currentState = STATE.SCRATCH_INTRO;
+  initScratchCard();
+  showSection(scratchSection);
+  currentState = STATE.SCRATCH_ACTIVE;
+}
+
+function afterScratch() {
+  scratchSection.style.transition = 'opacity 0.8s, transform 0.8s';
+  scratchSection.style.transform = 'scale(1.1) rotate(3deg)';
+  scratchSection.style.opacity = '0';
+  scratchSection.classList.remove('visible');
+  setTimeout(() => {
+    scratchSection.style.transform = '';
+    scratchSection.style.opacity = '';
+    startPhase3();
+  }, 900);
+}
+
+async function startPhase3() {
+  currentState = STATE.PHASE3_TYPEWRITE;
+  phase1Div.style.display = '';
+  phase1Div.style.opacity = '0';
+  phase1Div.style.transform = 'scale(0.85)';
+  robotWrap.classList.remove('visible');
+  wheelSection.classList.remove('visible');
+  drawWheel(wheelAngle);
+
+  await delay(100);
+  phase1Div.style.opacity = '1';
+  phase1Div.style.transform = 'scale(1)';
+
+  await delay(400);
+  robotWrap.classList.add('visible');
+
+  await delay(300);
+  await typewrite(
+    'Oh nie, nic nie wyszło? Hm... Dzisiaj nie ma Dnia Dziecka, ale zróbmy wyjątek! Proszę, zakręć jeszcze raz! 🎁',
+    speechText, typeCursor, 34
+  );
+
+  currentState = STATE.PHASE3_WHEEL;
+  showSection(wheelSection);
+  spinBtn.disabled = false;
+  spinBtn.style.animation = 'btnPulse 1.8s ease-in-out infinite';
+  spinBtn.onclick = handleSpin2;
+}
+
+function handleSpin2() {
+  if (currentState !== STATE.PHASE3_WHEEL) return;
+  currentState = STATE.PHASE3_SPIN;
+  spinBtn.disabled = true;
+  spinBtn.style.animation = 'none';
+
+  spinWheelToPhase2(SEGMENT_GIFTBOX, () => {
+    currentState = STATE.PHASE3_DONE;
+    triggerWowFlash(() => {
+      const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+      spawnParticles(cx, cy, 80, {
+        maxSpeed: 16, minSpeed: 4,
+        maxR: 10, minR: 3,
+        upward: false,
+        shape: 'star',
+        gravity: 0.3,
+        colors: ['#FFD700','#FF6EC7','#00E5CC','#fff','#FFA500','#FF4466','#9B59B6']
+      });
+      hidePhase1(() => {
+        startGiftPhase();
+      });
+    });
+  });
+}
+
+function startGiftPhase() {
+  currentState = STATE.GIFT_ACTIVE;
+
+  clickCount = 0;
+  clickTimestamps = [];
+  giftLocked = false;
+  anticheatActive = false;
+
+  clickCountEl.textContent = '0';
+  clickFill.style.width = '0%';
+  clickFill.classList.remove('penalty-fill');
+  clickProgressBar.classList.remove('penalty-bar');
+  giftBoxSvg.style.animation = 'giftIdle 2s ease-in-out infinite';
+  giftBoxWrap.classList.remove('locked');
+  clickPromptEl.classList.remove('locked-prompt');
+  clickPromptEl.innerHTML = 'Klikaj w pudełko jak szalona! 🎁<br><small style="color:#888">1000 kliknięć = niespodzianka!</small>';
+
+  anticheatBorder.classList.remove('visible');
+  anticheatOverlay.classList.remove('visible');
+  hideRobotWarnPopup();
+
+  startCPSDisplay();
+
+  showSection(giftSection);
+}
+
+function triggerFinale() {
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  spawnParticles(cx, cy, 150, {
+    maxSpeed: 20, minSpeed: 5,
+    maxR: 12, minR: 3,
+    upward: true,
+    shape: 'star',
+    gravity: 0.25,
+    colors: ['#FFD700','#FF6EC7','#00E5CC','#fff','#FFA500','#00FF88','#9B59B6','#FF4466']
+  });
+
+  const lidGroup = document.getElementById('box-lid-group');
+  if (lidGroup) {
+    lidGroup.style.transition = 'transform 0.6s cubic-bezier(0.2,-0.6,0.8,1.2)';
+    lidGroup.style.transformOrigin = 'center bottom';
+    lidGroup.style.transform = 'translateY(-120px) rotate(-15deg) scale(1.1)';
+  }
+
+  setTimeout(() => {
+    triggerWowFlash(null);
+
+    hideSection(giftSection, () => {
+      beamsActive = true;
+      beamsCanvas.classList.add('visible');
+      triggerConfetti();
+      showSection(finaleSection);
+      currentState = STATE.FINALE;
+    });
+  }, 600);
+}
+
+function delay(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+let revealLabelMap = {};
+
+function drawWheelReveal(angle) {
+  const cx = 140, cy = 140, r = 128;
+  wCtx.clearRect(0, 0, 280, 280);
+  const sliceAngle = (Math.PI * 2) / WHEEL_SEGMENTS;
+
+  for (let i = 0; i < WHEEL_SEGMENTS; i++) {
+    const start = angle + i * sliceAngle;
+    const end   = start + sliceAngle;
+
+    wCtx.save();
+    wCtx.beginPath();
+    wCtx.moveTo(cx, cy);
+    wCtx.arc(cx, cy, r, start, end);
+    wCtx.closePath();
+    wCtx.fillStyle = WHEEL_COLORS[i];
+    wCtx.fill();
+    wCtx.strokeStyle = '#fff';
+    wCtx.lineWidth = 2;
+    wCtx.stroke();
+    wCtx.restore();
+
+    const midAngle = start + sliceAngle / 2;
+    const tx = cx + Math.cos(midAngle) * (r * 0.6);
+    const ty = cy + Math.sin(midAngle) * (r * 0.6);
+    wCtx.save();
+    wCtx.translate(tx, ty);
+    wCtx.rotate(midAngle + Math.PI / 2);
+    wCtx.fillStyle = '#fff';
+
+    const lbl = revealLabelMap[i];
+    if (lbl) {
+      wCtx.font = 'bold 12px Nunito';
+      wCtx.textAlign = 'center';
+      wCtx.textBaseline = 'middle';
+      const lines = lbl.split(' ');
+      lines.forEach((line, li) => {
+        wCtx.fillText(line, 0, (li - (lines.length - 1) / 2) * 15);
+      });
+    } else {
+      wCtx.font = 'bold 22px Nunito';
+      wCtx.textAlign = 'center';
+      wCtx.textBaseline = 'middle';
+      wCtx.fillText('?', 0, 0);
+    }
+    wCtx.restore();
+  }
+
+  const grad = wCtx.createRadialGradient(cx, cy, 0, cx, cy, 28);
+  grad.addColorStop(0, '#fff');
+  grad.addColorStop(1, '#ccc');
+  wCtx.save();
+  wCtx.beginPath();
+  wCtx.arc(cx, cy, 28, 0, Math.PI * 2);
+  wCtx.fillStyle = grad;
+  wCtx.shadowColor = '#000';
+  wCtx.shadowBlur = 10;
+  wCtx.fill();
+  wCtx.strokeStyle = '#999';
+  wCtx.lineWidth = 2;
+  wCtx.stroke();
+  wCtx.restore();
+
+  wCtx.save();
+  wCtx.fillStyle = '#FFD700';
+  wCtx.font = '22px serif';
+  wCtx.textAlign = 'center';
+  wCtx.textBaseline = 'middle';
+  wCtx.fillText('★', cx, cy);
+  wCtx.restore();
+}
+
+function spinWheelToPhase1(targetSegment, callback) {
+  revealLabelMap = { [SEGMENT_ZDRAPKA]: 'ZDRAPKA' };
+
+  if (wheelSpinning) return;
+  wheelSpinning = true;
+
+  const totalDelta = computeRiggedSpin(targetSegment);
+  const duration = 4200 + Math.random() * 1200;
+  const startAngle = wheelAngle;
+  const startTime = performance.now();
+
+  function ease(t) {
+    if (t < 0.6) return t * t * t * (3 - 2 * t) / 0.6;
+    const t2 = (t - 0.6) / 0.4;
+    return 1 - 0.04 * Math.sin(t2 * Math.PI);
+  }
+
+  function frame(now) {
+    let t = Math.min((now - startTime) / duration, 1);
+    wheelAngle = startAngle + totalDelta * ease(t);
+    if (t > 0.8) drawWheelReveal(wheelAngle);
+    else drawWheel(wheelAngle);
+
+    if (t < 1) {
+      wheelAnimFrame = requestAnimationFrame(frame);
+    } else {
+      wheelAngle = startAngle + totalDelta;
+      drawWheelReveal(wheelAngle);
+      wheelSpinning = false;
+      setTimeout(callback, 400);
+    }
+  }
+  wheelAnimFrame = requestAnimationFrame(frame);
+}
+
+function spinWheelToPhase2(targetSegment, callback) {
+  revealLabelMap = {
+    [SEGMENT_ZDRAPKA]: 'ZDRAPKA',
+    [SEGMENT_GIFTBOX]: 'GIFT BOX!'
+  };
+
+  if (wheelSpinning) return;
+  wheelSpinning = true;
+
+  const totalDelta = computeRiggedSpin(targetSegment, 6);
+  const duration = 4800 + Math.random() * 1500;
+  const startAngle = wheelAngle;
+  const startTime = performance.now();
+
+  function ease(t) {
+    if (t < 0.65) {
+      const x = t / 0.65;
+      return x * x * x;
+    }
+    const t2 = (t - 0.65) / 0.35;
+    return 1 - 0.03 * Math.sin(t2 * Math.PI);
+  }
+
+  function frame(now) {
+    let t = Math.min((now - startTime) / duration, 1);
+    wheelAngle = startAngle + totalDelta * ease(t);
+    if (t > 0.75) drawWheelReveal(wheelAngle);
+    else drawWheel(wheelAngle);
+
+    if (t < 1) {
+      wheelAnimFrame = requestAnimationFrame(frame);
+    } else {
+      wheelAngle = startAngle + totalDelta;
+      drawWheelReveal(wheelAngle);
+      wheelSpinning = false;
+      setTimeout(callback, 500);
+    }
+  }
+  wheelAnimFrame = requestAnimationFrame(frame);
+}
+
+window.addEventListener('load', () => {
+  robotWrap.classList.remove('visible');
+  wheelSection.classList.remove('visible');
+  scratchSection.classList.remove('visible');
+  giftSection.classList.remove('visible');
+  finaleSection.classList.remove('visible');
+  anticheatBorder.classList.remove('visible');
+  anticheatOverlay.classList.remove('visible');
+  phase1Div.style.opacity = '1';
+  phase1Div.style.transform = 'scale(1)';
+
+  setTimeout(startPhase1, 600);
+});
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('touchmove', e => {
+  if (e.target === scratchCanvas) return;
+  e.preventDefault();
+}, { passive: false });
+
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done. Lines: $(wc -l < /mnt/user-data/outputs/ultimate_finale_game.html)"
